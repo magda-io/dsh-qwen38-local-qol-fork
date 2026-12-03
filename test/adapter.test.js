@@ -379,6 +379,12 @@ test('listModels: the configured model with text+image input modalities', async 
     [{ provider: 'qwen38', id: 'qwen', name: 'qwen', inputModalities: ['text', 'image'] }])
 })
 
+test('imageInput false: listModels and resolveModel declare text input only', async () => {
+  const adapter = new QwenLocalAdapter({ ...CONFIG, imageInput: false })
+  assert.deepEqual((await adapter.listModels('qwen38'))[0].inputModalities, ['text'])
+  assert.deepEqual((await adapter.resolveModel('qwen38', 'qwen')).inputModalities, ['text'])
+})
+
 test('listModels: the display name separates the selector label from the wire id', async () => {
   const adapter = new QwenLocalAdapter({ ...CONFIG, displayName: 'Qwen3.8-27B' })
   const models = await adapter.listModels('qwen38')

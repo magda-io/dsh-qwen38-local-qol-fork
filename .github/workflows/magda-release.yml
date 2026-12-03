@@ -1,0 +1,51 @@
+name: MAGDA package release
+# Publishing a release on an annotated magda/<upstream-version>/<magda-version>
+# tag attaches the package tarball MAGDA installs and SHA256SUMS. See MAGDA.md.
+on:
+  release:
+    types: [published]
+permissions:
+  contents: write
+jobs:
+  package:
+    if: startsWith(github.event.release.tag_name, 'magda/')
+    runs-on: ubuntu-24.04
+    env:
+      TAG: ${{ github.event.release.tag_name }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.release.tag_name }}
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22.22.0"
+      - name: Check the tag and package version
+        run: |
+          set -euo pipefail
+          git fetch --force origin "refs/tags/${TAG}:refs/tags/${TAG}"
+          test "$(git cat-file -t "refs/tags/${TAG}")" = tag
+          test "$(git rev-parse "refs/tags/${TAG}^{commit}")" = "$(git rev-parse HEAD)"
+          IFS=/ read -r _ upstream magda <<<"${TAG}"
+          version="$(node -p 'require("./package.json").version')"
+          test "${version}" = "${upstream}-magda.${magda}"
+          git fetch origin "upstream/${upstream}"
+          git merge-base --is-ancestor "origin/upstream/${upstream}" HEAD
+      - name: Test
+        run: |
+          npx -y pnpm@10.34.9 install --frozen-lockfile
+          node --test "test/**/*.test.js"
+          magda/test-against-dsh-runtime.sh
+      - name: Pack and attach
+        run: |
+          set -euo pipefail
+          rm -rf node_modules
+          file="$(npm pack --silent)"
+          sha256sum "${file}" > SHA256SUMS
+          gh release upload "${TAG}" "${file}" SHA256SUMS
+          notes="$(gh release view "${TAG}" --json body -q .body)"
+          printf '%s\n\nSHA-256 (run %s):\n\n```\n%s\n```\n' "${notes}" \
+            "${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}" \
+            "$(cat SHA256SUMS)" > notes.md
+          gh release edit "${TAG}" --notes-file notes.md

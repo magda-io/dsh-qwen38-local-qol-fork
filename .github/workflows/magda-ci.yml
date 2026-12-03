@@ -1,0 +1,22 @@
+name: MAGDA CI
+on:
+  pull_request:
+    branches: [magda]
+  push:
+    branches: [magda]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22.22.0"
+      - name: Install upstream's development dependencies
+        run: npx -y pnpm@10.34.9 install --frozen-lockfile
+      - name: Test against upstream's development dependencies
+        run: node --test "test/**/*.test.js"
+      - name: Test against MAGDA's pinned DSH runtime
+        run: magda/test-against-dsh-runtime.sh

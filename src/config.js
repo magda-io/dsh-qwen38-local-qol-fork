@@ -259,6 +259,12 @@ export function resolveConfig(config = {}, env = process.env) {
     includeUsage: typeof config.includeUsage === 'boolean'
       ? config.includeUsage
       : true,
+    /**
+     * Whether the served model accepts image input. On by default (every
+     * local Qwen3.8 line is vision-capable); a deployment that serves the
+     * model text-only sets it false, so the harness never attaches images.
+     */
+    imageInput: typeof config.imageInput === 'boolean' ? config.imageInput : true,
     provider: provider.length > 0 ? provider : [DEFAULT_PROVIDER],
   }
 }
