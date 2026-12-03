@@ -87,7 +87,7 @@ export function apply(ctx, config = {}) {
   const advertised = () => {
     const resolvedNow = resolveConfig(config)
     return JSON.stringify([resolvedNow.provider, resolvedNow.model, resolvedNow.displayName,
-      resolvedNow.contextWindow, resolvedNow.maxTokens, resolvedNow.thinkingBudgets, resolvedNow.defaultEffort])
+      resolvedNow.contextWindow, resolvedNow.maxTokens, resolvedNow.thinkingBudgets, resolvedNow.defaultEffort, resolvedNow.imageInput])
   }
   let published = advertised()
   ctx.on('loader/volatile-update', () => {

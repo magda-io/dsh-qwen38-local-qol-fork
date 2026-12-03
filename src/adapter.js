@@ -102,6 +102,11 @@ export class QwenLocalAdapter extends LlmAdapter {
     return this.#config.apiKey || undefined
   }
 
+  /** The advertised input modalities: images only when the line accepts them. */
+  get #inputModalities() {
+    return this.#config.imageInput === false ? ['text'] : ['text', 'image']
+  }
+
   /**
    * The optional attachment store, read live: the plugin supplies it through
    * a `ctx.inject` child fiber whose callback can run after this adapter is
@@ -136,7 +141,7 @@ export class QwenLocalAdapter extends LlmAdapter {
    * @returns the single configured model entry.
    */
   async listModels(provider) {
-    return [{ provider, id: this.#model, name: this.#displayName, inputModalities: ['text', 'image'] }]
+    return [{ provider, id: this.#model, name: this.#displayName, inputModalities: this.#inputModalities }]
   }
 
   /**
@@ -163,7 +168,8 @@ export class QwenLocalAdapter extends LlmAdapter {
       // Both local Qwen lines are vision-capable (NInfer --vision; the llama
       // line ships an mmproj), and the image-capability gate resolves this
       // method — not listModels — so the modalities must be declared here too.
-      inputModalities: ['text', 'image'],
+      // A text-only deployment (imageInput: false) declares text alone.
+      inputModalities: this.#inputModalities,
       // Declaring the default suppresses the selector's built-in "Default"
       // row, which on this line is redundant with `off`; undeclared requests
       // materialize the default instead of hitting the server default.

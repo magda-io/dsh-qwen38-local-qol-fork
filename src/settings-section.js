@@ -164,6 +164,7 @@ function buildSchema(mark) {
     defaultEffort: mark(Schema.string()).default('medium'),
     thinkingLevelMap: mark(Schema.dict(Schema.string())).default({}),
     includeUsage: mark(Schema.boolean()).default(true),
+    imageInput: mark(Schema.boolean()).default(true),
     summarize: Schema.object({
       images: mark(Schema.string()).default(DEFAULT_TRIM_KNOBS.images),
       keepTurns: mark(Schema.number()).default(DEFAULT_TRIM_KNOBS.keepTurns),

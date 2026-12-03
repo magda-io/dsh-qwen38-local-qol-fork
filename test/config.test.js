@@ -176,3 +176,9 @@ test('resolveConfig: volatile leaf refs (0.2.0 hosts) unwrap, nested included, a
   assert.equal(switched.dialect, 'ninfer')
   assert.equal(switched.model, 'ninfer-line')
 })
+
+test('resolveConfig: imageInput defaults on and honours an explicit false', () => {
+  assert.equal(resolveConfig({}, {}).imageInput, true)
+  assert.equal(resolveConfig({ imageInput: false }, {}).imageInput, false)
+  assert.equal(resolveConfig({ imageInput: 'no' }, {}).imageInput, true)
+})
