@@ -295,3 +295,14 @@ test('preset patch: no references to host surfaces retired in 0.2.2-alpha.2', ()
   assert.match(preset, /modelSelection: true/)
   assert.match(preset, /modelDiscovery: true/)
 })
+
+test('Config: efforts survives the settings schema, which fills in every level\'s budget', async () => {
+  // The host parses the plugin config through Config, whose thinkingBudgets
+  // object defaults each level: trimming budgets can't narrow the offered
+  // levels, so efforts is what does.
+  const parsed = plugin.Config({ dialect: 'omlx', thinkingBudgets: { medium: 4096 }, efforts: ['off', 'medium'], defaultEffort: 'medium' })
+  assert.deepEqual(Object.keys(parsed.thinkingBudgets).sort(), ['low', 'medium', 'xhigh'])
+  assert.deepEqual(parsed.efforts, ['off', 'medium'])
+  const info = await new QwenLocalAdapter(parsed).resolveModel('qwen38', 'qwen')
+  assert.deepEqual(info.reasoning.efforts.map((effort) => effort.id), ['off', 'medium'])
+})

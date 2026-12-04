@@ -219,6 +219,23 @@ export function resolveConfig(config = {}, env = process.env) {
   if (defaultEffort !== 'off' && thinkingBudgets[defaultEffort] === undefined) {
     throw new Error(`dsh-qwen38-local-qol: defaultEffort "${defaultEffort}" is not a declared effort ("off" + thinkingBudgets keys)`)
   }
+  // The selectable levels, when a deployment offers fewer than "off" plus
+  // every thinkingBudgets level (unset or empty: all of them). The settings
+  // schema fills in every level's budget, so trimming thinkingBudgets alone
+  // can't narrow the selector.
+  let efforts
+  if (Array.isArray(config.efforts) && config.efforts.length > 0) {
+    efforts = []
+    for (const effort of config.efforts) {
+      if (effort !== 'off' && thinkingBudgets[effort] === undefined) {
+        throw new Error(`dsh-qwen38-local-qol: efforts lists "${String(effort)}", which is not a declared effort ("off" + thinkingBudgets keys)`)
+      }
+      if (!efforts.includes(effort)) efforts.push(effort)
+    }
+    if (!efforts.includes(defaultEffort)) {
+      throw new Error(`dsh-qwen38-local-qol: defaultEffort "${defaultEffort}" is not in efforts (${efforts.join(', ')})`)
+    }
+  }
 
   return {
     // The base-url default follows the dialect: every line owns its slot in
@@ -245,6 +262,8 @@ export function resolveConfig(config = {}, env = process.env) {
      * "Default" row (which is redundant with `off` on this line).
      */
     defaultEffort,
+    /** The selectable levels (undefined: "off" and every thinkingBudgets level). */
+    efforts,
     thinkingLevelMap: config.thinkingLevelMap && typeof config.thinkingLevelMap === 'object'
       ? Object.fromEntries(Object.entries(config.thinkingLevelMap).filter((entry) => typeof entry[1] === 'string'))
       : {},
