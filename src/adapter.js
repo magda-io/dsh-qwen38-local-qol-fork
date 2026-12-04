@@ -155,9 +155,11 @@ export class QwenLocalAdapter extends LlmAdapter {
    * @returns provider/model identity plus context, call-default, and reasoning metadata.
    */
   async resolveModel(provider, model) {
-    const efforts = [{ id: 'off', name: 'off' }]
+    // A configured efforts list narrows the selector; unset offers them all.
+    const offered = this.#config.efforts
+    const efforts = !offered || offered.includes('off') ? [{ id: 'off', name: 'off' }] : []
     for (const [id, budgetTokens] of Object.entries(this.#config.thinkingBudgets ?? {})) {
-      efforts.push({ id, name: id, budgetTokens })
+      if (!offered || offered.includes(id)) efforts.push({ id, name: id, budgetTokens })
     }
     return {
       provider,

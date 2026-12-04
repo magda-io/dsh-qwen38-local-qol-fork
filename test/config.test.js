@@ -182,3 +182,15 @@ test('resolveConfig: imageInput defaults on and honours an explicit false', () =
   assert.equal(resolveConfig({ imageInput: false }, {}).imageInput, false)
   assert.equal(resolveConfig({ imageInput: 'no' }, {}).imageInput, true)
 })
+
+test('resolveConfig: efforts unset or empty offers every level; a list keeps only those', () => {
+  assert.equal(resolveConfig({}, {}).efforts, undefined)
+  assert.equal(resolveConfig({ efforts: [] }, {}).efforts, undefined)
+  assert.deepEqual(resolveConfig({ efforts: ['off', 'medium'] }, {}).efforts, ['off', 'medium'])
+  assert.deepEqual(resolveConfig({ efforts: ['low', 'medium'], defaultEffort: 'low' }, {}).efforts, ['low', 'medium'])
+})
+
+test('resolveConfig: efforts must name declared levels, and include the default effort', () => {
+  assert.throws(() => resolveConfig({ efforts: ['off', 'high'] }, {}), /efforts lists "high"/)
+  assert.throws(() => resolveConfig({ efforts: ['off', 'low'], defaultEffort: 'medium' }, {}), /defaultEffort "medium" is not in efforts/)
+})

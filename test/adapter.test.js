@@ -487,3 +487,11 @@ test('stream: a tool call cut off mid-arguments is not delivered as a complete c
     'the truncated tool call is never closed as a complete block',
   )
 })
+
+test('efforts: resolveModel offers only the listed levels, off included only when listed', async () => {
+  const offMedium = await new QwenLocalAdapter({ ...CONFIG, efforts: ['off', 'medium'] }).resolveModel('qwen38', 'qwen')
+  assert.deepEqual(offMedium.reasoning.efforts.map((effort) => effort.id), ['off', 'medium'])
+  assert.equal(offMedium.reasoning.efforts[1].budgetTokens, 8192)
+  const lowMedium = await new QwenLocalAdapter({ ...CONFIG, efforts: ['low', 'medium'] }).resolveModel('qwen38', 'qwen')
+  assert.deepEqual(lowMedium.reasoning.efforts.map((effort) => effort.id), ['low', 'medium'])
+})
