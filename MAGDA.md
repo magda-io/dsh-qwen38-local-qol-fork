@@ -20,8 +20,8 @@ MAGDA keeps upstream's behaviour and changes as little as it can, so that new up
 Each is kept small and upstream-compatible:
 
 - `imageInput` (default `true`): a deployment that serves the model text-only sets it `false`, and the adapter then declares text input only, so the harness doesn't attach images.
-- `efforts` (default: every level, as upstream): a deployment that offers fewer reasoning levels lists them, and the adapter declares only those (`off` included only when listed), so the harness refuses the others (1.0.1). Trimming `thinkingBudgets` can't do it: the settings schema fills each level's budget back in.
-- A stream must end with a `finish_reason` (1.0.1). One that ends without it, whether the connection closed early or a proxy sent `[DONE]`, fails as `PROVIDER_PROTOCOL_ERROR` instead of reporting a `stop`, so a cut-off answer, tool call or compaction summary is never taken as complete. Offered upstream as [Yunado/dsh-qwen38-local-qol#5](https://github.com/Yunado/dsh-qwen38-local-qol/pull/5).
+- `efforts` (default: every level, as upstream): a deployment that offers fewer reasoning levels lists them, and the adapter declares only those (`off` included only when listed), so the harness refuses the others (since `magda/0.3.8/1.0.1`). Trimming `thinkingBudgets` can't do it: the settings schema fills each level's budget back in.
+- (Upstream since 0.3.9, from MAGDA's [Yunado/dsh-qwen38-local-qol#5](https://github.com/Yunado/dsh-qwen38-local-qol/pull/5): a stream that ends without a `finish_reason` fails as `PROVIDER_PROTOCOL_ERROR`. MAGDA carried it as a change in `magda/0.3.8/1.0.1`.)
 - `MAGDA.md`, `magda/` and the `magda-*` workflows: this maintenance process.
 
 ## CI
