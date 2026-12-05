@@ -21,6 +21,7 @@ Each is kept small and upstream-compatible:
 
 - `imageInput` (default `true`): a deployment that serves the model text-only sets it `false`, and the adapter then declares text input only, so the harness doesn't attach images.
 - `efforts` (default: every level, as upstream): a deployment that offers fewer reasoning levels lists them, and the adapter declares only those (`off` included only when listed), so the harness refuses the others (since `magda/0.3.8/1.0.1`). Trimming `thinkingBudgets` can't do it: the settings schema fills each level's budget back in.
+- Auxiliary requests (`purpose: 'compaction'` and `'session-title'`) send `tool_choice: "none"` when they carry tools (since `magda/0.3.9/1.0.1`). The tools stay, so the request keeps the main turn's prompt-cache prefix, but the model can't answer a summary request with a tool call, which left the compaction without a summary ([magda-io/magda#4021](https://github.com/magda-io/magda/issues/4021)).
 - (Upstream since 0.3.9, from MAGDA's [Yunado/dsh-qwen38-local-qol#5](https://github.com/Yunado/dsh-qwen38-local-qol/pull/5): a stream that ends without a `finish_reason` fails as `PROVIDER_PROTOCOL_ERROR`. MAGDA carried it as a change in `magda/0.3.8/1.0.1`.)
 - `MAGDA.md`, `magda/` and the `magda-*` workflows: this maintenance process.
 
